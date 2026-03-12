@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Yi Tang" />
+
+<meta name="date" content="2026-03-09" />
+
+<title>Introduction to ISMtools</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to ISMtools</h1>
+<h4 class="author">Yi Tang</h4>
+<h4 class="date">2026-03-09</h4>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p><strong>ISMtools</strong> is a comprehensive R package for
+Interpretive Structural Modelling (ISM) analysis. ISM is a
+well-established methodology for identifying and summarizing
+relationships among specific elements which define an issue or problem
+(Warfield, 1974).</p>
+<p>This vignette provides a step-by-step guide to using ISMtools for ISM
+analysis.</p>
+</div>
+<div id="installation" class="section level2">
+<h2>Installation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Install from CRAN (once available)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;ISMtools&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># Or install development version from GitHub</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co"># devtools::install_github(&quot;tangyi/ISMtools&quot;)</span></span></code></pre></div>
+</div>
+<div id="loading-the-package" class="section level2">
+<h2>Loading the Package</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(ISMtools)</span></code></pre></div>
+</div>
+<div id="ism-analysis-workflow" class="section level2">
+<h2>ISM Analysis Workflow</h2>
+<p>A typical ISM analysis follows these steps:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Define elements</strong>: Identify the factors/variables to
+be analyzed</li>
+<li><strong>Create adjacency matrix</strong>: Establish pairwise
+relationships</li>
+<li><strong>Compute reachability matrix</strong>: Calculate transitive
+closure</li>
+<li><strong>Level partitioning</strong>: Determine hierarchical
+structure</li>
+<li><strong>Visualization</strong>: Create ISM diagrams</li>
+</ol>
+</div>
+<div id="step-1-creating-an-adjacency-matrix" class="section level2">
+<h2>Step 1: Creating an Adjacency Matrix</h2>
+<div id="method-1-direct-matrix-creation" class="section level3">
+<h3>Method 1: Direct Matrix Creation</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Create a 5x5 adjacency matrix directly</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co"># 1 indicates element i influences element j</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>adj_matrix <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>), <span class="at">nrow =</span> <span class="dv">5</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co"># Add row and column names</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="fu">rownames</span>(adj_matrix) <span class="ot">&lt;-</span> <span class="fu">colnames</span>(adj_matrix) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;F&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="fu">print</span>(adj_matrix)</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt;    F1 F2 F3 F4 F5</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; F1  0  1  0  0  0</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; F2  0  0  1  0  0</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; F3  0  0  0  1  1</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; F4  0  0  0  0  0</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; F5  0  0  0  0  0</span></span></code></pre></div>
+</div>
+<div id="method-2-using-create_relation_matrix" class="section level3">
+<h3>Method 2: Using create_relation_matrix()</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Create an empty matrix of specified size</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>empty_matrix <span class="ot">&lt;-</span> <span class="fu">create_relation_matrix</span>(<span class="dv">4</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">print</span>(empty_matrix)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;   1 2 3 4</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; 1 0 0 0 0</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 2 0 0 0 0</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; 3 0 0 0 0</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 4 0 0 0 0</span></span></code></pre></div>
+</div>
+<div id="method-3-converting-from-edge-list" class="section level3">
+<h3>Method 3: Converting from Edge List</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># From a data frame</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>edge_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">source =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">target =</span> <span class="fu">c</span>(<span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>, <span class="st">&quot;D&quot;</span>, <span class="st">&quot;D&quot;</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>adj_from_df <span class="ot">&lt;-</span> <span class="fu">convert_to_matrix</span>(edge_df, <span class="at">from =</span> <span class="st">&quot;source&quot;</span>, <span class="at">to =</span> <span class="st">&quot;target&quot;</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="fu">print</span>(adj_from_df)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;   A B C D</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; A 0 1 1 0</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; B 0 0 0 1</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; C 0 0 0 1</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; D 0 0 0 0</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># From a matrix edge list</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>edge_mat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="st">&quot;X&quot;</span>, <span class="st">&quot;Y&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;Z&quot;</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="st">&quot;X&quot;</span>, <span class="st">&quot;Z&quot;</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>), <span class="at">ncol =</span> <span class="dv">2</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>adj_from_mat <span class="ot">&lt;-</span> <span class="fu">convert_to_matrix</span>(edge_mat)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="fu">print</span>(adj_from_mat)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt;   X Y Z</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; X 0 1 1</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; Y 0 0 1</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; Z 0 0 0</span></span></code></pre></div>
+</div>
+</div>
+<div id="step-2-computing-the-reachability-matrix" class="section level2">
+<h2>Step 2: Computing the Reachability Matrix</h2>
+<p>The reachability matrix shows all direct and indirect relationships
+between elements. ISMtools uses Warshall’s algorithm for efficient
+computation.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Using our 5x5 adjacency matrix</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>reach_matrix <span class="ot">&lt;-</span> <span class="fu">compute_reachability</span>(adj_matrix)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">print</span>(reach_matrix)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;    F1 F2 F3 F4 F5</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; F1  1  1  1  1  1</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; F2  0  1  1  1  1</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; F3  0  0  1  1  1</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; F4  0  0  0  1  0</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; F5  0  0  0  0  1</span></span></code></pre></div>
+<p>In the reachability matrix: - <code>reach_matrix[i,j] = 1</code>
+means element i can reach element j (directly or indirectly) - The
+diagonal represents self-reachability</p>
+</div>
+<div id="step-3-level-partitioning" class="section level2">
+<h2>Step 3: Level Partitioning</h2>
+<p>Level partitioning determines the hierarchical structure of elements
+based on their reachability and antecedent sets.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>levels <span class="ot">&lt;-</span> <span class="fu">level_partitioning</span>(reach_matrix)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">print</span>(levels)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; ISM Hierarchical Levels</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; =======================</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; (Level 1 = Top/Outcomes, Higher levels = Drivers)</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; Level 1: F4, F5</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; Level 2: F3</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; Level 3: F2</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; Level 4: F1</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; Total: 4 levels, 5 elements</span></span></code></pre></div>
+<p>Elements at higher levels (e.g., Level 1) are outcomes/effects, while
+elements at lower levels are root causes/drivers.</p>
+</div>
+<div id="step-4-visualization" class="section level2">
+<h2>Step 4: Visualization</h2>
+<div id="static-ism-diagram" class="section level3">
+<h3>Static ISM Diagram</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">plot_ism</span>(reach_matrix)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEhtkhh6DO4gIKVJYehxuIKAdNJ2plMSqhCQRp5PioIKBKRQ95MlNPRwnEBA7cl8sj1o6AG5gIDaa/TDFpTrIqCn1+9V3z9ZXX33M+ug3LQR5U5N19+OooNn2IJSHQf09MPP4icX7835YX8tVQFdSL8srhBQ3P0OlHj2xzC3oKWkmeyx6/ar+86sn45OEVDcS0AP33tkGpKrqoBunTx0dXph3xkCinsI6Om1UJ8DFQ9hy3lExw5dJaC4lx0o8OdAy3k/yW5EQDHPgRSWov0rxSv4tWMHV3gdnyGg1jaqgNaSxy/eScx1HFD68PX092E+iU4CmhSvwrLHMvpJdRLQtdXEjez7h6urgT4FygLKClqLCKjCnzI0xF/DeADLEZDKpPiDPB8IKhGQzmTCRxIbCEiNfCQC0uP/yhAISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGA9AhIICA9AhIISI+ABALSIyCBgPQISCAgPQISCEiPgAQC0iMggYD0CEggID0CEghIj4AEAtIjIIGAtCaZoUfhDALSmVSGHokjCEglLWeaoKASAWkU+RQJDT0aJxCQgugnLWjo4TiBgNpr9MMWlCOg9hr9sAXlugjo6fV72/4rIEtR7lQSz9qxZbagTPcBfX4x+IDW346iZbagTOcBPflFuDvQ4kr22LV+OvoOARW6Duibf/4r/IB+/NM1Aip0HdDDG6E/B1pOGyKgUscBPfvTIwIalY4D+vxmyK/C9q+UL+EJqNRtQM8+Wk3dtI/LQRubAqKfFO8DtZYENCGgzToJ6Fq67dwo/xVsQJf2V+9FJwHxPmKGP2VoTKo/h/F5jgIBqUwmfKKsiYCUyKeJgGBCQDAhIJgQEEwICCYEBBMCggkBwYSAYEJAMCEgmBAQTAgIJgQEEwKCCQHBhIBgQkAwISCYEBBMCAgmBAQTAoIJAcGEgGBCQDAhIJgQEEwICCYEBBMCggkBwYSAYEJAMCEgmBAQTAgIJgQEEwKCCQHBhIBgQkAwISCYEBBMCAgmBAQTAoIJAcGEgGBCQDAhIJgQEEwICCYEBBMCggkBwYSAYEJAMCEgmBAQTAgIJgQEEwKCCQHBhIBgQkAwaR0QMFPLgIDWCAgmBAQTAoIJAcGEgGBCQDAhIJgQEEwICCYEBBMCggkBwYSAYEJAMCEgmBAQTAgIJgQEk/8D3H6splhoG0cAAAAASUVORK5CYII=" /><!-- --></p>
+</div>
+<div id="interactive-ism-diagram" class="section level3">
+<h3>Interactive ISM Diagram</h3>
+<p>The interactive visualization allows you to: - Drag nodes to
+reposition them - Zoom in/out - Highlight connected nodes on hover -
+Filter by level</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># Interactive visualization (requires browser)</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">plot_interactive_ism</span>(reach_matrix, </span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>                     <span class="at">node_labels =</span> <span class="fu">paste0</span>(<span class="st">&quot;Factor &quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>                     <span class="at">level_result =</span> levels)</span></code></pre></div>
+</div>
+</div>
+<div id="complete-example-project-risk-analysis" class="section level2">
+<h2>Complete Example: Project Risk Analysis</h2>
+<p>Let’s walk through a complete example analyzing project risk
+factors.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Define risk factors</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>factors <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="st">&quot;Budget Constraints&quot;</span>,      <span class="co"># F1</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="st">&quot;Resource Shortage&quot;</span>,       <span class="co"># F2  </span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  <span class="st">&quot;Technical Complexity&quot;</span>,    <span class="co"># F3</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  <span class="st">&quot;Poor Communication&quot;</span>,      <span class="co"># F4</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>  <span class="st">&quot;Schedule Pressure&quot;</span>,       <span class="co"># F5</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  <span class="st">&quot;Quality Issues&quot;</span>,          <span class="co"># F6</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>  <span class="st">&quot;Project Failure&quot;</span>          <span class="co"># F7</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>)</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co"># Create adjacency matrix based on expert judgment</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co"># F1 -&gt; F2, F5</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="co"># F2 -&gt; F3, F6</span></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="co"># F3 -&gt; F6</span></span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="co"># F4 -&gt; F2, F3, F6</span></span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a><span class="co"># F5 -&gt; F4, F6</span></span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="co"># F6 -&gt; F7</span></span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a>risk_adj <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="at">nrow =</span> <span class="dv">7</span>, <span class="at">ncol =</span> <span class="dv">7</span>)</span>
+<span id="cb11-22"><a href="#cb11-22" tabindex="-1"></a><span class="fu">rownames</span>(risk_adj) <span class="ot">&lt;-</span> <span class="fu">colnames</span>(risk_adj) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;F&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>)</span>
+<span id="cb11-23"><a href="#cb11-23" tabindex="-1"></a></span>
+<span id="cb11-24"><a href="#cb11-24" tabindex="-1"></a><span class="co"># Define relationships</span></span>
+<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a>risk_adj[<span class="st">&quot;F1&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;F2&quot;</span>, <span class="st">&quot;F5&quot;</span>)] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a>risk_adj[<span class="st">&quot;F2&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;F3&quot;</span>, <span class="st">&quot;F6&quot;</span>)] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb11-27"><a href="#cb11-27" tabindex="-1"></a>risk_adj[<span class="st">&quot;F3&quot;</span>, <span class="st">&quot;F6&quot;</span>] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb11-28"><a href="#cb11-28" tabindex="-1"></a>risk_adj[<span class="st">&quot;F4&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;F2&quot;</span>, <span class="st">&quot;F3&quot;</span>, <span class="st">&quot;F6&quot;</span>)] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb11-29"><a href="#cb11-29" tabindex="-1"></a>risk_adj[<span class="st">&quot;F5&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;F4&quot;</span>, <span class="st">&quot;F6&quot;</span>)] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb11-30"><a href="#cb11-30" tabindex="-1"></a>risk_adj[<span class="st">&quot;F6&quot;</span>, <span class="st">&quot;F7&quot;</span>] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb11-31"><a href="#cb11-31" tabindex="-1"></a></span>
+<span id="cb11-32"><a href="#cb11-32" tabindex="-1"></a><span class="fu">print</span>(<span class="st">&quot;Adjacency Matrix:&quot;</span>)</span>
+<span id="cb11-33"><a href="#cb11-33" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Adjacency Matrix:&quot;</span></span>
+<span id="cb11-34"><a href="#cb11-34" tabindex="-1"></a><span class="fu">print</span>(risk_adj)</span>
+<span id="cb11-35"><a href="#cb11-35" tabindex="-1"></a><span class="co">#&gt;    F1 F2 F3 F4 F5 F6 F7</span></span>
+<span id="cb11-36"><a href="#cb11-36" tabindex="-1"></a><span class="co">#&gt; F1  0  1  0  0  1  0  0</span></span>
+<span id="cb11-37"><a href="#cb11-37" tabindex="-1"></a><span class="co">#&gt; F2  0  0  1  0  0  1  0</span></span>
+<span id="cb11-38"><a href="#cb11-38" tabindex="-1"></a><span class="co">#&gt; F3  0  0  0  0  0  1  0</span></span>
+<span id="cb11-39"><a href="#cb11-39" tabindex="-1"></a><span class="co">#&gt; F4  0  1  1  0  0  1  0</span></span>
+<span id="cb11-40"><a href="#cb11-40" tabindex="-1"></a><span class="co">#&gt; F5  0  0  0  1  0  1  0</span></span>
+<span id="cb11-41"><a href="#cb11-41" tabindex="-1"></a><span class="co">#&gt; F6  0  0  0  0  0  0  1</span></span>
+<span id="cb11-42"><a href="#cb11-42" tabindex="-1"></a><span class="co">#&gt; F7  0  0  0  0  0  0  0</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># Compute reachability</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>risk_reach <span class="ot">&lt;-</span> <span class="fu">compute_reachability</span>(risk_adj)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="fu">print</span>(<span class="st">&quot;Reachability Matrix:&quot;</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Reachability Matrix:&quot;</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="fu">print</span>(risk_reach)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt;    F1 F2 F3 F4 F5 F6 F7</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; F1  1  1  1  1  1  1  1</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; F2  0  1  1  0  0  1  1</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt; F3  0  0  1  0  0  1  1</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt; F4  0  1  1  1  0  1  1</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; F5  0  1  1  1  1  1  1</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; F6  0  0  0  0  0  1  1</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt; F7  0  0  0  0  0  0  1</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># Level partitioning</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>risk_levels <span class="ot">&lt;-</span> <span class="fu">level_partitioning</span>(risk_reach)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="fu">print</span>(<span class="st">&quot;Hierarchical Levels:&quot;</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Hierarchical Levels:&quot;</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="fu">print</span>(risk_levels)</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; ISM Hierarchical Levels</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; =======================</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; (Level 1 = Top/Outcomes, Higher levels = Drivers)</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; Level 1: F7</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; Level 2: F6</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt; Level 3: F3</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt; Level 4: F2</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt; Level 5: F4</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt; Level 6: F5</span></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="co">#&gt; Level 7: F1</span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="co">#&gt; Total: 7 levels, 7 elements</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># Visualize</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">plot_ism</span>(risk_reach)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="interpretation" class="section level2">
+<h2>Interpretation</h2>
+<p>From this analysis: - <strong>Level 1 (Top)</strong>: F7 (Project
+Failure) - the ultimate outcome - <strong>Level 2</strong>: F6 (Quality
+Issues) - direct cause of failure - <strong>Level 3</strong>: F3
+(Technical Complexity) - intermediate factor - <strong>Level 4</strong>:
+F2 (Resource Shortage), F4 (Poor Communication) - <strong>Level
+5</strong>: F5 (Schedule Pressure) - <strong>Level 6 (Bottom)</strong>:
+F1 (Budget Constraints) - root cause</p>
+<p>This hierarchical structure suggests that addressing budget
+constraints (F1) could have cascading positive effects throughout the
+project.</p>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Warfield, J. N. (1974). Developing interconnection matrices in
+structural modeling. <em>IEEE Transactions on Systems, Man, and
+Cybernetics</em>, SMC-4(1), 81-87.</p>
+</div>
+<div id="session-info" class="section level2">
+<h2>Session Info</h2>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt; R version 4.4.2 (2024-10-31 ucrt)</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; Platform: x86_64-w64-mingw32/x64</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt; Running under: Windows 11 x64 (build 26100)</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; [1] LC_COLLATE=C                               </span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; [2] LC_CTYPE=Chinese (Simplified)_China.utf8   </span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; [3] LC_MONETARY=Chinese (Simplified)_China.utf8</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt; [4] LC_NUMERIC=C                               </span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt; [5] LC_TIME=Chinese (Simplified)_China.utf8    </span></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a><span class="co">#&gt; time zone: Asia/Shanghai</span></span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a><span class="co">#&gt; other attached packages:</span></span>
+<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a><span class="co">#&gt; [1] ISMtools_0.1.0</span></span>
+<span id="cb15-24"><a href="#cb15-24" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-25"><a href="#cb15-25" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb15-26"><a href="#cb15-26" tabindex="-1"></a><span class="co">#&gt;  [1] digest_0.6.37     R6_2.5.1          fastmap_1.2.0     xfun_0.49        </span></span>
+<span id="cb15-27"><a href="#cb15-27" tabindex="-1"></a><span class="co">#&gt;  [5] cachem_1.1.0      knitr_1.49        htmltools_0.5.8.1 rmarkdown_2.29   </span></span>
+<span id="cb15-28"><a href="#cb15-28" tabindex="-1"></a><span class="co">#&gt;  [9] lifecycle_1.0.4   cli_3.6.3         sass_0.4.9        jquerylib_0.1.4  </span></span>
+<span id="cb15-29"><a href="#cb15-29" tabindex="-1"></a><span class="co">#&gt; [13] compiler_4.4.2    rstudioapi_0.17.1 tools_4.4.2       evaluate_1.0.1   </span></span>
+<span id="cb15-30"><a href="#cb15-30" tabindex="-1"></a><span class="co">#&gt; [17] bslib_0.8.0       yaml_2.3.10       rlang_1.1.4       jsonlite_1.8.9</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
